@@ -23,3 +23,13 @@ rustc-ice-*.txt
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# Local Taste Skill verification state
+.taste-skill/
+
+# Local installed skills and verification screenshots
+.devin/skills/
+shots/
+
+# Local Wrangler cache
+.wrangler/

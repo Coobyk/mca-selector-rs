@@ -1,0 +1,7 @@
+/app / 301
+/app/ / 301
+/app/* / 301
+/app.js / 301
+/world-worker.js / 301
+/zip.js / 301
+/wasm/* / 301
