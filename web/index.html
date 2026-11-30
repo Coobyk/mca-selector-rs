@@ -153,21 +153,21 @@
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
         <div class="section-head">
-          <h2 id="workflow-h">Chunk edits in three steps</h2>
+          <h2 id="workflow-h">Chunk editing workflow</h2>
         </div>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
-            <h3>Open the save folder</h3>
+            <h3>Open world chunks</h3>
             <p>MCA Selector RS reads region files without copying the whole world first. Classic saves and dimensions folders use the same map view.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit"><div class="step-visual step-visual--open" role="img" aria-label="The file menu opening a Minecraft world folder"><b>Open world</b><span>world/region/r.0.0.mca</span><span>world/dimensions/minecraft/the_nether</span></div></figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Paint the chunk selection</h3>
+            <h3>Select chunks on the map</h3>
             <p>Drag across the map to select chunks. Hold Ctrl to add separate areas, or Alt to remove chunks inside the current stroke.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit"><div class="step-visual step-visual--select" role="img" aria-label="Orange selected chunks on the world map"><i></i><i></i><i></i><b>37 chunks selected</b></div></figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Export without touching the original</h3>
+            <h3>Export selected chunks</h3>
             <p>Export the selected chunks, or write a copy with those chunks deleted. The source save is never modified in place.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit"><div class="step-visual step-visual--export" role="img" aria-label="The export dialog writing a copy of the world"><b>Export copy</b><span>selected chunks: delete</span><span>original world: unchanged</span></div></figure>
           </li>
@@ -181,30 +181,33 @@
     <div class="wrap">
       <div class="section-head section-head--split">
         <div>
-          <h2 id="download-h">Desktop builds for three systems</h2>
+          <h2 id="download-h">Download builds for desktop systems</h2>
           <p>Nightly release assets are built for Windows, Linux and Apple silicon macOS. The desktop app checks the rolling nightly release for updates.</p>
         </div>
         <a class="btn btn--secondary" href="https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly">See all releases</a>
       </div>
-      <div class="grid download-grid">
+      <div class="grid download-layout">
         <article class="card span-4 download-card">
-          <img class="download-card__icon" src="mca-selector.png" alt="" width="40" height="40">
-          <h3>Windows</h3>
-          <p>x86-64 installer or portable zip.</p>
+          <div><h3>Windows</h3><p>x86-64 installer or portable zip.</p></div>
           <div class="download-links"><a class="link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-windows-x86_64.exe">Download installer</a><a class="link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-windows-x86_64-portable.zip">Download portable zip</a></div>
         </article>
         <article class="card span-4 download-card">
-          <img class="download-card__icon" src="mca-selector.png" alt="" width="40" height="40">
-          <h3>Linux</h3>
-          <p>x86-64 AppImage or archive.</p>
+          <div><h3>Linux</h3><p>x86-64 AppImage or archive.</p></div>
           <div class="download-links"><a class="link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-linux-x86_64.AppImage">Download AppImage</a><a class="link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-linux-x86_64.zip">Download archive</a></div>
         </article>
         <article class="card span-4 download-card">
-          <img class="download-card__icon" src="mca-selector.png" alt="" width="40" height="40">
-          <h3>macOS</h3>
-          <p>Apple silicon disk image.</p>
+          <div><h3>macOS</h3><p>Apple silicon disk image.</p></div>
           <div class="download-links"><a class="link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-macos-aarch64.dmg">Download disk image</a><a class="link" href="https://github.com/Coobyk/mca-selector-rs">Build from source</a></div>
         </article>
+        <div class="span-12 download-visual frame frame--lit" role="img" aria-label="The MCA Selector RS icon beside packaged desktop downloads">
+          <img class="download-visual__icon" src="mca-selector.png" alt="" width="112" height="112">
+          <div class="download-visual__panel" aria-hidden="true">
+            <b>nightly</b>
+            <span>windows-x86_64.exe</span>
+            <span>linux-x86_64.AppImage</span>
+            <span>macos-aarch64.dmg</span>
+          </div>
+        </div>
       </div>
       <p class="download-note">MCA Selector RS is a Rust and GPUI rewrite of Querz’s MCA Selector. It supports modern Java Edition Anvil worlds; older chunk formats are outside its scope.</p>
     </div>
