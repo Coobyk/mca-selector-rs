@@ -30,3 +30,6 @@ rustc-ice-*.txt
 # Local installed skills and verification screenshots
 .devin/skills/
 shots/
+
+# Local Wrangler cache
+.wrangler/

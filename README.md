@@ -88,8 +88,11 @@ python3 -m http.server 8000 --directory dist
 Open [localhost:8000/](http://localhost:8000/) to preview it. Production is
 [msr.coobyk.com](https://msr.coobyk.com/); legacy `/app/` URLs redirect to
 the root through `web/_redirects`. `web/pages-build.sh` is the Pages-compatible
-build entrypoint. The production Pages project uses Direct Upload, so updates
-are published by deploying `dist/`.
+build entrypoint. The production Pages project uses Direct Upload. The
+`Website` GitHub Actions workflow builds `dist/` on every pull request and
+deploys it to the `mca-selector-rs` Pages project after pushes to `main`.
+Deployment requires a `CLOUDFLARE_API_TOKEN` repository secret with permission
+to edit Cloudflare Pages for the account.
 
 ## Status
 
