@@ -86,7 +86,7 @@ bash web/build.sh
 python3 -m http.server 8000 --directory dist
 ```
 
-Open [localhost:8000/app/](http://localhost:8000/app/), then choose the root
+Open [localhost:8000/](http://localhost:8000/), then choose or drop the root
 of a Java Edition save with `level.dat` and Anvil region files. Choose a
 dimension and select populated chunks or regions. Export downloads a new
 world ZIP containing the selection; **Delete in copy** downloads the world
@@ -94,10 +94,12 @@ without those chunks. Unzip the download before opening it. Files are read
 in a Web Worker, never uploaded or modified in place. ZIP downloads are
 limited to 4 GiB and 65,535 files.
 
-The build output is `dist/app/`. To publish, add that directory to the
-existing Pages upload bundle without replacing its root landing page;
-serve `/app/` with a trailing slash for relative asset URLs. The GitHub
-workflow builds an artifact only; it does not deploy.
+The build output is `dist/`, with the editor at the site root. Production is
+[msr.coobyk.com](https://msr.coobyk.com/); legacy `/app/` URLs redirect to
+the root through `web/_redirects`. `web/pages-build.sh` is a reproducible
+Pages-compatible build entrypoint: it installs a minimal Rust toolchain and
+the pinned wasm-pack 0.15.1 binary, then runs `web/build.sh`. The production
+Pages project uses Direct Upload, so updates are published by deploying `dist/`.
 
 ## Status
 

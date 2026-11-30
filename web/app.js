@@ -19,6 +19,7 @@ const bitmaps = new Map();
 const broken = new Set();
 const view = {x: 0, z: 0, zoom: 1};
 let worker, dim, pending, gesture, frame, packing = false, space = false, tool = "chunks";
+let dragDepth = 0, dropping = false;
 let fitted = false;
 let request = 0, count = 0, width = 0, height = 0;
 
@@ -406,6 +407,77 @@ for (const button of document.querySelectorAll("[data-tool]")) button.onclick = 
   }
   canvas.classList.toggle("pan", tool === "pan");
 };
+
+const dragHasFiles = event => event.dataTransfer &&
+  Array.from(event.dataTransfer.types ?? []).includes("Files");
+const readEntries = reader => new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+const entryFile = entry => new Promise((resolve, reject) => entry.file(resolve, reject));
+
+async function collectEntry(entry, entries) {
+  if (entry.isFile) {
+    const file = await entryFile(entry);
+    entries.push([entry.fullPath.replace(/^\/+/, "") || file.name, file]);
+  } else if (entry.isDirectory) {
+    const reader = entry.createReader();
+    for (;;) {
+      const children = await readEntries(reader);
+      if (!children.length) break;
+      for (const child of children) await collectEntry(child, entries);
+    }
+  }
+}
+
+async function droppedWorldEntries(dataTransfer) {
+  const items = Array.from(dataTransfer.items ?? []).filter(item => item.kind === "file");
+  const roots = items.map(item => item.webkitGetAsEntry?.()).filter(Boolean);
+  if (!roots.length) {
+    return Array.from(dataTransfer.files ?? []).map(file => [file.webkitRelativePath || file.name, file]);
+  }
+  const entries = [];
+  for (const root of roots) await collectEntry(root, entries);
+  return entries;
+}
+
+function endDrag() {
+  dragDepth = 0;
+  document.body.classList.remove("dragging-files");
+}
+
+window.addEventListener("dragenter", event => {
+  if (!dragHasFiles(event)) return;
+  event.preventDefault();
+  dragDepth++;
+  document.body.classList.add("dragging-files");
+});
+window.addEventListener("dragover", event => {
+  if (!dragHasFiles(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("dragleave", event => {
+  if (!dragHasFiles(event)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) endDrag();
+});
+window.addEventListener("drop", async event => {
+  if (!dragHasFiles(event)) return;
+  event.preventDefault();
+  const dataTransfer = event.dataTransfer;
+  endDrag();
+  if (dropping) return;
+  dropping = true;
+  status("Reading dropped world folder…");
+  try {
+    const entries = await droppedWorldEntries(dataTransfer);
+    if (!entries.length) throw new Error("Drop a Minecraft world folder containing level.dat.");
+    open(entries);
+  } catch (error) {
+    status(error.message ?? String(error), true);
+  } finally {
+    dropping = false;
+  }
+});
+
 picker.onchange = () => {
   if (picker.files.length) open([...picker.files].map(file => [file.webkitRelativePath, file]));
   picker.value = "";
