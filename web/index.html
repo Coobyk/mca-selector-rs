@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c0c0c">
-  <meta name="description" content="Open a Minecraft Java Edition world in your browser, select chunks on a rendered map and export a ZIP without uploading the save.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="MCA Selector RS is a fast Minecraft Java Edition world editor. Open a save in the browser, select chunks on a rendered map and export a ZIP locally.">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <meta property="og:title" content="MCA Selector — Web Editor">
-  <meta property="og:description" content="Select and export Minecraft chunks locally in your browser.">
+  <meta property="og:title" content="MSR — MCA Selector RS">
+  <meta property="og:description" content="A fast Minecraft world editor for desktop and browser.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://msr.coobyk.com/">
   <meta property="og:image" content="https://msr.coobyk.com/icon.svg">
@@ -16,145 +16,208 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
-  <title>MCA Selector — Web Editor</title>
+  <title>MSR — MCA Selector RS</title>
 </head>
 <body>
-  <!-- tasteskill: software/devtool; client brand palette (black, bone, orange), Albert Sans + DM Mono, sharp radius; collage hero adapted into the live editor shell. -->
+  <!-- tasteskill: software homepage + live product shell; desktop MCA Selector UI palette and density, Noto Sans/Mono, sharp panels. -->
   <div class="app-shell">
-    <header class="topbar">
-      <a href="./" class="brand" aria-label="MCA Selector home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-word">MCA Selector</span>
-      </a>
-      <span class="edition">Web editor</span>
-      <div class="topbar-proof" aria-label="Privacy note">
-        <span class="proof-dot" aria-hidden="true"></span>
-        <span>Local processing</span>
-      </div>
-      <button class="open-field" id="open-drop" data-open type="button" aria-label="Open a Minecraft world folder. You can also drop a world folder anywhere in the window.">
-        <span class="open-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 6.5h5l2 2h10v9.5h-17z"/><path d="M3.5 10h17" class="line"/></svg>
-        </span>
-        <span class="open-copy"><strong>Open world</strong><small>or drop folder</small></span>
-      </button>
-      <input id="folder" type="file" webkitdirectory multiple hidden>
-    </header>
-
-    <main class="workspace">
-      <aside class="sidebar" aria-label="World and selection tools">
-        <section class="panel source-panel">
-          <div class="eyebrow">01 / Source</div>
-          <div class="panel-heading">
-            <h1>World</h1>
-            <span class="panel-code">INPUT</span>
-          </div>
-          <p id="world-name" class="world-name">No world loaded</p>
-          <label for="dimension">Dimension</label>
-          <select id="dimension" disabled><option>—</option></select>
-        </section>
-
-        <section class="panel selection-panel">
-          <div class="eyebrow">02 / Edit</div>
-          <div class="panel-heading">
-            <h2>Selection</h2>
-            <span class="panel-code">MASK</span>
-          </div>
-          <div class="counter" aria-live="polite">
-            <strong id="count">0</strong>
-            <span id="count-label">chunks selected</span>
-          </div>
-          <div id="tools" class="tool-group" aria-label="Map tool">
-            <button data-tool="chunks" aria-pressed="true" type="button">Chunks</button>
-            <button data-tool="regions" aria-pressed="false" type="button">Regions</button>
-            <button data-tool="pan" aria-pressed="false" type="button">Pan</button>
-          </div>
-          <dl class="keys">
-            <div><dt>Select</dt><dd>Click / drag</dd></div>
-            <div><dt>Remove</dt><dd>Alt</dd></div>
-            <div><dt>Pan</dt><dd>Space / middle mouse</dd></div>
-          </dl>
-          <button class="quiet" id="clear" disabled type="button">Clear selection</button>
-        </section>
-
-        <section class="panel output-panel">
-          <div class="eyebrow">03 / Output</div>
-          <div class="panel-heading">
-            <h2>Download</h2>
-            <span class="panel-code">ZIP</span>
-          </div>
-          <button class="accent full" id="export" disabled type="button"><span>Export selection</span><span aria-hidden="true">↓</span></button>
-          <button class="full danger" id="delete" disabled type="button"><span>Delete in copy</span><span aria-hidden="true">↓</span></button>
-          <p class="hint">Downloads a copy. The opened save is never modified or uploaded.</p>
-        </section>
-      </aside>
-
-      <section class="map-pane" aria-label="World map">
-        <div class="map-toolbar">
-          <div class="map-title">
-            <span class="map-label">Map</span>
-            <span class="map-kind">Top-down / chunks</span>
-          </div>
-          <div class="view-buttons" aria-label="Map view controls">
-            <button id="zoom-out" title="Zoom out" aria-label="Zoom out" disabled type="button">−</button>
-            <button id="zoom-in" title="Zoom in" aria-label="Zoom in" disabled type="button">+</button>
-            <button id="fit" title="Fit dimension to map" disabled type="button">Fit</button>
+    <header class="menu-bar" aria-label="Application menu">
+      <nav class="menus" aria-label="Menus">
+        <div class="menu">
+          <button class="menu-title" type="button">File</button>
+          <div class="menu-panel">
+            <button class="menu-item" data-open type="button"><span>Open World…</span><kbd>Ctrl O</kbd></button>
+            <button class="menu-item" id="close-world" type="button" disabled><span>Close World</span></button>
+            <div class="menu-separator"></div>
+            <button class="menu-item" id="export" type="button" disabled><span>Export Selection</span><kbd>ZIP</kbd></button>
+            <button class="menu-item danger" id="delete" type="button" disabled><span>Delete in Copy</span><kbd>ZIP</kbd></button>
           </div>
         </div>
+        <div class="menu">
+          <button class="menu-title" type="button">View</button>
+          <div class="menu-panel">
+            <button class="menu-item" id="zoom-in" type="button" disabled><span>Zoom In</span><kbd>+</kbd></button>
+            <button class="menu-item" id="zoom-out" type="button" disabled><span>Zoom Out</span><kbd>−</kbd></button>
+            <button class="menu-item" id="fit" type="button" disabled><span>Fit World</span><kbd>F</kbd></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="menu-title" type="button">Selection</button>
+          <div class="menu-panel">
+            <button class="menu-item" data-tool="chunks" aria-pressed="true" type="button"><span>Chunk Tool</span><kbd>1</kbd></button>
+            <button class="menu-item" data-tool="regions" aria-pressed="false" type="button"><span>Region Tool</span><kbd>2</kbd></button>
+            <button class="menu-item" data-tool="pan" aria-pressed="false" type="button"><span>Pan Tool</span><kbd>3</kbd></button>
+            <div class="menu-separator"></div>
+            <button class="menu-item" id="clear" type="button" disabled><span>Clear Selection</span><kbd>Ctrl L</kbd></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="menu-title" type="button">Help</button>
+          <div class="menu-panel">
+            <a class="menu-item" href="#about"><span>About MSR</span></a>
+            <a class="menu-item" href="#showcase"><span>Showcase</span></a>
+            <a class="menu-item" href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer"><span>GitHub</span><kbd>↗</kbd></a>
+          </div>
+        </div>
+      </nav>
+      <div class="bar-state">
+        <span id="world-name" class="world-name"></span>
+        <label class="dimension-picker" for="dimension">
+          <span>Dimension</span>
+          <select id="dimension" disabled><option>—</option></select>
+        </label>
+      </div>
+    </header>
 
+    <main class="home-page" id="home">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="section-tag">Minecraft Java Edition</span>
+          <h1 id="hero-title"><span>MSR</span><small>MCA Selector RS</small></h1>
+          <p class="hero-lede">Open a Minecraft save, inspect every dimension as a rendered chunk map and export exactly the chunks you need.</p>
+          <div class="hero-actions">
+            <button class="primary-button" data-open type="button">Open world folder</button>
+            <a class="secondary-button" href="#showcase">See showcase</a>
+          </div>
+          <dl class="hero-facts" aria-label="Product facts">
+            <div><dt>Processing</dt><dd>Local</dd></div>
+            <div><dt>Format</dt><dd>Anvil / Java</dd></div>
+            <div><dt>Platforms</dt><dd>Desktop + web</dd></div>
+          </dl>
+        </div>
+
+        <button class="drop-card" data-open type="button" aria-label="Open a Minecraft world folder. You can also drop the folder anywhere on this page.">
+          <span class="drop-folder" aria-hidden="true">
+            <svg viewBox="0 0 64 64" focusable="false"><path d="M7 17h18l7 7h25v28H7z"/><path d="M7 28h50"/></svg>
+          </span>
+          <strong>Drop world folder here</strong>
+          <span>or click to choose it</span>
+          <small>Requires level.dat and region files. Files stay in this browser.</small>
+        </button>
+      </section>
+
+      <section class="intro-section" id="about" aria-labelledby="about-title">
+        <span class="section-tag">About</span>
+        <h2 id="about-title">mca-selector-rs is a fast Minecraft world editor for precise chunk work.</h2>
+        <p>It reads Java Edition Anvil saves, renders regions as a navigable map and gives you direct control over selected chunks. The desktop application is built for large worlds and long editing sessions. This web editor uses the same Rust renderer through WebAssembly for quick, local exports.</p>
+      </section>
+
+      <section class="showcase-section" id="showcase" aria-labelledby="showcase-title">
+        <div class="section-heading">
+          <span class="section-tag">Showcase</span>
+          <h2 id="showcase-title">A desktop-style map workflow in the browser.</h2>
+        </div>
+        <div class="showcase-grid">
+          <article class="showcase-card">
+            <svg class="shot" viewBox="0 0 320 180" role="img" aria-label="Rendered Minecraft chunk map illustration">
+              <rect width="320" height="180" fill="#090909"/>
+              <g opacity=".96">
+                <rect x="18" y="20" width="34" height="34" fill="#2f5c34"/><rect x="52" y="20" width="34" height="34" fill="#396b3b"/><rect x="86" y="20" width="34" height="34" fill="#285230"/>
+                <rect x="18" y="54" width="34" height="34" fill="#3e7440"/><rect x="52" y="54" width="34" height="34" fill="#2f5c34"/><rect x="86" y="54" width="34" height="34" fill="#556b35"/>
+                <rect x="120" y="54" width="34" height="34" fill="#2f5c34"/><rect x="52" y="88" width="34" height="34" fill="#2a5030"/><rect x="86" y="88" width="34" height="34" fill="#3d7040"/>
+                <rect x="120" y="88" width="34" height="34" fill="#315d35"/><rect x="154" y="88" width="34" height="34" fill="#263f36"/>
+                <rect x="188" y="20" width="68" height="34" fill="#284c63"/><rect x="188" y="54" width="68" height="34" fill="#2d5973"/><rect x="188" y="88" width="34" height="34" fill="#315d35"/>
+              </g>
+              <g stroke="#111" stroke-width="2" opacity=".8"><path d="M18 20h204M18 54h204M18 88h204M18 122h204M18 20v102M52 20v102M86 20v102M120 54v68M154 88v34M188 20v102M222 20v68M256 20v68"/></g>
+              <rect x="18" y="20" width="238" height="102" fill="none" stroke="#4a9eff" stroke-width="2"/>
+            </svg>
+            <div>
+              <h3>Rendered dimensions</h3>
+              <p>Regions become a fast top-down chunk map with terrain color, grid navigation and dimension switching.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <svg class="shot" viewBox="0 0 320 180" role="img" aria-label="Chunk selection illustration">
+              <rect width="320" height="180" fill="#090909"/>
+              <g transform="translate(28 18)">
+                <rect width="42" height="42" fill="#315d35"/><rect x="42" width="42" height="42" fill="#3b6d3d"/><rect x="84" width="42" height="42" fill="#2b5131"/><rect x="126" width="42" height="42" fill="#506736"/>
+                <rect y="42" width="42" height="42" fill="#3e7040"/><rect x="42" y="42" width="42" height="42" fill="#315d35"/><rect x="84" y="42" width="42" height="42" fill="#3b6d3d"/><rect x="126" y="42" width="42" height="42" fill="#2a4e31"/>
+                <rect y="84" width="42" height="42" fill="#2b5131"/><rect x="42" y="84" width="42" height="42" fill="#355f37"/><rect x="84" y="84" width="42" height="42" fill="#284b30"/><rect x="126" y="84" width="42" height="42" fill="#315d35"/>
+                <g fill="rgba(255,115,0,.42)" stroke="#ff7300" stroke-width="2"><rect x="42" y="42" width="42" height="42"/><rect x="84" y="42" width="42" height="42"/><rect x="42" y="84" width="42" height="42"/></g>
+              </g>
+              <rect x="208" y="34" width="76" height="104" fill="#2b2b2b" stroke="#555"/>
+              <rect x="220" y="50" width="52" height="8" fill="#777"/><rect x="220" y="68" width="34" height="8" fill="#555"/><rect x="220" y="96" width="52" height="20" fill="#3c3f41" stroke="#555"/>
+            </svg>
+            <div>
+              <h3>Precise selections</h3>
+              <p>Paint individual chunks or whole regions, remove mistakes with Alt and clear or reuse the selection later.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <svg class="shot" viewBox="0 0 320 180" role="img" aria-label="ZIP export illustration">
+              <rect width="320" height="180" fill="#090909"/>
+              <rect x="42" y="34" width="112" height="116" fill="#2b2b2b" stroke="#555"/>
+              <rect x="58" y="54" width="80" height="8" fill="#777"/><rect x="58" y="72" width="58" height="8" fill="#555"/><rect x="58" y="90" width="70" height="8" fill="#555"/>
+              <rect x="178" y="48" width="86" height="88" fill="#1e1e1e" stroke="#555"/>
+              <path d="M196 78h50M196 98h50M196 118h34" stroke="#666" stroke-width="7"/>
+              <path d="M221 28v42m0 0-14-14m14 14 14-14" stroke="#ff7300" stroke-width="7" fill="none"/>
+              <rect x="42" y="34" width="112" height="116" fill="none" stroke="#4a9eff" stroke-width="2"/>
+            </svg>
+            <div>
+              <h3>Safe local exports</h3>
+              <p>Download a new ZIP containing the selected chunks, or a copy without them. Your original save is not modified.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="feature-section" aria-labelledby="features-title">
+        <div class="section-heading">
+          <span class="section-tag">Features</span>
+          <h2 id="features-title">Built for large worlds.</h2>
+        </div>
+        <div class="feature-grid">
+          <div><strong>Fast Rust renderer</strong><span>WebAssembly in the browser, native threads on desktop.</span></div>
+          <div><strong>Chunk and region tools</strong><span>Work at the granularity that fits the edit.</span></div>
+          <div><strong>Local file access</strong><span>No world upload, account, server or cloud storage.</span></div>
+          <div><strong>Desktop builds</strong><span>Windows, macOS and Linux builds are published on GitHub.</span></div>
+        </div>
+      </section>
+
+      <section class="download-section" aria-labelledby="download-title">
+        <div>
+          <span class="section-tag">Download</span>
+          <h2 id="download-title">Use the full desktop editor or open a world here.</h2>
+          <p>The web editor focuses on rendering, selection and ZIP export. The desktop application includes the broader MCA Selector toolset.</p>
+        </div>
+        <div class="download-actions">
+          <a class="primary-button" href="https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly" target="_blank" rel="noreferrer">Desktop nightly</a>
+          <button class="secondary-button" data-open type="button">Open in browser</button>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>MSR / MCA Selector RS</span>
+        <a href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer">GitHub</a>
+      </footer>
+    </main>
+
+    <main class="editor" id="editor" hidden>
+      <section class="stage-wrap" aria-label="World map">
         <div class="stage" id="stage">
           <canvas id="map" aria-label="Minecraft chunk map. Use arrow keys to pan, plus and minus to zoom." tabindex="0"></canvas>
-
-          <div class="welcome" id="welcome">
-            <div class="welcome-copy">
-              <span class="eyebrow">Minecraft Java Edition</span>
-              <h2>Select Minecraft chunks locally.</h2>
-              <p>Open a save folder, inspect every dimension as a rendered chunk map, then download only the chunks you want as a ZIP. Nothing is uploaded.</p>
-              <div class="welcome-actions">
-                <button class="accent" data-open type="button">Choose world folder</button>
-                <span class="proof-line">Files stay in this browser.</span>
-              </div>
-            </div>
-            <div class="product-preview" aria-hidden="true">
-              <div class="preview-window">
-                <div class="preview-chrome"><i></i><i></i><i></i><span>world / overworld</span></div>
-                <div class="preview-map">
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  <div class="preview-selection"></div>
-                  <div class="preview-cursor"></div>
-                </div>
-                <div class="preview-footer"><span>512 chunks</span><span>X 12 : Z -30</span></div>
-              </div>
-              <div class="preview-card">
-                <strong>Ready</strong>
-                <span>ZIP export</span>
-              </div>
-            </div>
-          </div>
-
           <div class="drop-overlay" aria-hidden="true">
             <div>
-              <span class="drop-icon">◩</span>
+              <span class="drop-icon">▣</span>
               <strong>Drop the world folder</strong>
               <span>The save is read locally in this browser.</span>
             </div>
           </div>
           <div class="north" aria-hidden="true"><span>↑</span>N</div>
         </div>
-
-        <footer class="status-bar">
-          <p id="status" role="status">Waiting for a world folder.</p>
-          <span id="coords" aria-label="Chunk coordinates">X — : Z —</span>
-        </footer>
       </section>
+      <footer class="status-bar">
+        <p id="status" role="status">Waiting for a world folder.</p>
+        <span class="selection-readout"><strong id="count">0</strong> <span id="count-label">chunks selected</span></span>
+        <span id="coords" aria-label="Chunk coordinates">Block: -, - Chunk: -, - Region: -, -</span>
+      </footer>
     </main>
   </div>
+  <input id="folder" type="file" webkitdirectory multiple hidden>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

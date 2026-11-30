@@ -46,7 +46,7 @@ function fit() {
 function changeDimension() {
   dim = dimensions.get(dimSelect.value);
   gesture = null;
-  $("coords").textContent = "X — : Z —";
+  $("coords").textContent = "Block: -, -  Chunk: -, -  Region: -, -";
   status(quantity(dim.regions.size, "region") + " indexed · " + dim.label);
   fit();
   updateCount();
@@ -69,8 +69,9 @@ function updateCount() {
   schedule();
 }
 
-function open(entries) {
+function resetWorld() {
   worker?.terminate();
+  worker = null;
   for (const {bitmap} of bitmaps.values()) bitmap.close();
   bitmaps.clear();
   broken.clear();
@@ -79,13 +80,32 @@ function open(entries) {
   packing = false;
   fitted = false;
   dimSelect.replaceChildren(new Option("—", ""));
-  for (const id of ["dimension", "zoom-in", "zoom-out", "fit"]) $(id).disabled = true;
-  $("world-name").textContent = "Indexing world…";
-  $("welcome").hidden = true;
-  $("coords").textContent = "X — : Z —";
-  status("Reading local region headers…");
+  for (const id of ["dimension", "zoom-in", "zoom-out", "fit", "close-world"]) $(id).disabled = true;
+  $("world-name").textContent = "";
+  $("coords").textContent = "Block: -, -  Chunk: -, -  Region: -, -";
   updateCount();
-  canvas.classList.remove("ready");
+  canvas.classList.remove("ready", "pan", "dragging");
+}
+
+function showEditor() {
+  $("home").hidden = true;
+  $("editor").hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function closeWorld() {
+  resetWorld();
+  $("editor").hidden = true;
+  $("home").hidden = false;
+  status("Waiting for a world folder.");
+}
+
+function open(entries) {
+  resetWorld();
+  showEditor();
+  $("world-name").textContent = "Indexing world…";
+  $("close-world").disabled = false;
+  status("Reading local region headers…");
   const current = new Worker(new URL("./world-worker.js", import.meta.url), {type: "module"});
   worker = current;
   current.onmessage = ({data}) => {
@@ -95,8 +115,7 @@ function open(entries) {
   current.onerror = () => {
     if (worker !== current) return;
     status("The map worker could not start. Reload and check the browser console.", true);
-    $("welcome").hidden = false;
-    $("world-name").textContent = "No world loaded";
+    $("world-name").textContent = "";
   };
   current.postMessage({type: "open", entries});
 }
@@ -172,8 +191,7 @@ function onmessage(message) {
         broken.add(message.dimension + "|" + message.id + "|" + message.scale);
       } else if (message.scope === "archive") packing = false;
       else {
-        $("world-name").textContent = "No world loaded";
-        $("welcome").hidden = false;
+        $("world-name").textContent = "";
       }
       updateCount();
       break;
@@ -351,7 +369,12 @@ canvas.addEventListener("pointermove", event => {
     }
     schedule();
   }
-  $("coords").textContent = "X " + Math.floor(worldX(mx)) + " : Z " + Math.floor(worldZ(mz));
+  const chunkX = Math.floor(worldX(mx)), chunkZ = Math.floor(worldZ(mz));
+  const blockX = chunkX * 16, blockZ = chunkZ * 16;
+  const regionX = Math.floor(chunkX / 32), regionZ = Math.floor(chunkZ / 32);
+  $("coords").textContent = "Block: " + blockX + ", " + blockZ +
+    "  Chunk: " + chunkX + ", " + chunkZ +
+    "  Region: " + regionX + ", " + regionZ;
 });
 function finish(event) {
   if (gesture?.id !== event.pointerId) return;
@@ -373,10 +396,30 @@ canvas.addEventListener("wheel", event => {
 }, {passive: false});
 
 window.addEventListener("keydown", event => {
-  if (!dim || (event.target !== canvas && event.target !== document.body)) return;
+  const key = event.key.toLowerCase();
+  const typing = event.target?.closest?.("input, select, textarea");
+  if ((event.ctrlKey || event.metaKey) && key === "o") {
+    event.preventDefault();
+    picker.click();
+    return;
+  }
+  if (typing) return;
+  if ((event.ctrlKey || event.metaKey) && key === "l") {
+    if (dim && count) {
+      event.preventDefault();
+      dim.selection.clear();
+      updateCount();
+    }
+    return;
+  }
+  if (!dim || $("editor").hidden) return;
   if (event.code === "Space") {
     space = true;
     event.preventDefault();
+  } else if (key === "f") {
+    fit();
+  } else if (["1", "2", "3"].includes(key)) {
+    chooseTool(["chunks", "regions", "pan"][Number(key) - 1]);
   } else if (event.key.startsWith("Arrow")) {
     fitted = false;
     const step = 48 / view.zoom;
@@ -399,14 +442,18 @@ new ResizeObserver(([{contentRect}]) => {
   else schedule();
 }).observe(stage);
 
-for (const button of document.querySelectorAll("[data-open]")) button.onclick = () => picker.click();
-for (const button of document.querySelectorAll("[data-tool]")) button.onclick = () => {
-  tool = button.dataset.tool;
+function chooseTool(name) {
+  tool = name;
   for (const option of document.querySelectorAll("[data-tool]")) {
-    option.setAttribute("aria-pressed", String(button === option));
+    option.setAttribute("aria-pressed", String(option.dataset.tool === name));
   }
   canvas.classList.toggle("pan", tool === "pan");
-};
+}
+
+for (const button of document.querySelectorAll("[data-open]")) button.onclick = () => picker.click();
+for (const button of document.querySelectorAll("[data-tool]")) {
+  button.onclick = () => chooseTool(button.dataset.tool);
+}
 
 const dragHasFiles = event => event.dataTransfer &&
   Array.from(event.dataTransfer.types ?? []).includes("Files");
@@ -499,3 +546,4 @@ function archive(remove) {
 }
 $("export").onclick = () => archive(false);
 $("delete").onclick = () => archive(true);
+$("close-world").onclick = closeWorld;
