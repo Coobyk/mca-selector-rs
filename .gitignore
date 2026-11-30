@@ -26,3 +26,7 @@ rustc-ice-*.txt
 
 # Local Taste Skill verification state
 .taste-skill/
+
+# Local installed skills and verification screenshots
+.devin/skills/
+shots/
