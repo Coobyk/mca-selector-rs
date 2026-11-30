@@ -3,221 +3,206 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0a0a">
-  <meta name="description" content="MCA Selector RS is a fast Minecraft Java Edition world editor. Open a save in the browser, select chunks on a rendered map and export a ZIP locally.">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="MCA Selector RS is a fast Rust and GPUI rewrite of MCA Selector for viewing, selecting and exporting Minecraft Java Edition chunks.">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta property="og:title" content="MSR — MCA Selector RS">
-  <meta property="og:description" content="A fast Minecraft world editor for desktop and browser.">
+  <meta property="og:description" content="A fast Minecraft world editor for precise chunk work.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://msr.coobyk.com/">
-  <meta property="og:image" content="https://msr.coobyk.com/icon.svg">
+  <meta property="og:image" content="https://msr.coobyk.com/mca-selector.png">
   <link rel="canonical" href="https://msr.coobyk.com/">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <title>MSR — MCA Selector RS</title>
 </head>
 <body>
-  <!-- tasteskill: software homepage + live product shell; desktop MCA Selector UI palette and density, Noto Sans/Mono, sharp panels. -->
-  <div class="app-shell">
-    <header class="menu-bar" aria-label="Application menu">
-      <nav class="menus" aria-label="Menus">
-        <div class="menu">
-          <button class="menu-title" type="button">File</button>
-          <div class="menu-panel">
-            <button class="menu-item" data-open type="button"><span>Open World…</span><kbd>Ctrl O</kbd></button>
-            <button class="menu-item" id="close-world" type="button" disabled><span>Close World</span></button>
-            <div class="menu-separator"></div>
-            <button class="menu-item" id="export" type="button" disabled><span>Export Selection</span><kbd>ZIP</kbd></button>
-            <button class="menu-item danger" id="delete" type="button" disabled><span>Delete in Copy</span><kbd>ZIP</kbd></button>
-          </div>
+  <!-- tasteskill: sharp dark software project page; Noto Sans/Mono, black and bone with orange selection accent, dense but readable desktop utility language. -->
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="MSR home">
+      <img src="./mca-selector.png" alt="" width="28" height="28">
+      <span>MSR</span>
+    </a>
+    <nav class="site-nav" aria-label="Project navigation">
+      <a href="#about">About</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span>Minecraft Java Edition</p>
+        <h1 id="hero-title">MCA Selector RS</h1>
+        <p class="hero-lede">A fast Rust rewrite of MCA Selector for viewing worlds, selecting exact chunks and exporting clean copies.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#download">Download MSR</a>
+          <a class="button secondary" href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer">View source</a>
         </div>
-        <div class="menu">
-          <button class="menu-title" type="button">View</button>
-          <div class="menu-panel">
-            <button class="menu-item" id="zoom-in" type="button" disabled><span>Zoom In</span><kbd>+</kbd></button>
-            <button class="menu-item" id="zoom-out" type="button" disabled><span>Zoom Out</span><kbd>−</kbd></button>
-            <button class="menu-item" id="fit" type="button" disabled><span>Fit World</span><kbd>F</kbd></button>
-          </div>
-        </div>
-        <div class="menu">
-          <button class="menu-title" type="button">Selection</button>
-          <div class="menu-panel">
-            <button class="menu-item" data-tool="chunks" aria-pressed="true" type="button"><span>Chunk Tool</span><kbd>1</kbd></button>
-            <button class="menu-item" data-tool="regions" aria-pressed="false" type="button"><span>Region Tool</span><kbd>2</kbd></button>
-            <button class="menu-item" data-tool="pan" aria-pressed="false" type="button"><span>Pan Tool</span><kbd>3</kbd></button>
-            <div class="menu-separator"></div>
-            <button class="menu-item" id="clear" type="button" disabled><span>Clear Selection</span><kbd>Ctrl L</kbd></button>
-          </div>
-        </div>
-        <div class="menu">
-          <button class="menu-title" type="button">Help</button>
-          <div class="menu-panel">
-            <a class="menu-item" href="#about"><span>About MSR</span></a>
-            <a class="menu-item" href="#showcase"><span>Showcase</span></a>
-            <a class="menu-item" href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer"><span>GitHub</span><kbd>↗</kbd></a>
-          </div>
-        </div>
-      </nav>
-      <div class="bar-state">
-        <span id="world-name" class="world-name"></span>
-        <label class="dimension-picker" for="dimension">
-          <span>Dimension</span>
-          <select id="dimension" disabled><option>—</option></select>
-        </label>
+        <dl class="fact-strip" aria-label="Project facts">
+          <div><dt>Engine</dt><dd>Rust + GPUI</dd></div>
+          <div><dt>Format</dt><dd>Anvil / 1.18+</dd></div>
+          <div><dt>License</dt><dd>MIT</dd></div>
+        </dl>
       </div>
-    </header>
 
-    <main class="home-page" id="home">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <span class="section-tag">Minecraft Java Edition</span>
-          <h1 id="hero-title"><span>MSR</span><small>MCA Selector RS</small></h1>
-          <p class="hero-lede">Open a Minecraft save, inspect every dimension as a rendered chunk map and export exactly the chunks you need.</p>
-          <div class="hero-actions">
-            <button class="primary-button" data-open type="button">Open world folder</button>
-            <a class="secondary-button" href="#showcase">See showcase</a>
+      <div class="hero-visual" aria-label="Static preview of the MCA Selector RS interface">
+        <div class="app-preview">
+          <div class="preview-menu"><span>File</span><span>Edit</span><span>View</span><span>Selection</span><span>Tools</span><strong>Overworld</strong></div>
+          <div class="preview-toolbar"><i></i><i></i><i></i><b></b><span>Chunk tool</span></div>
+          <div class="preview-map">
+            <svg viewBox="0 0 640 420" role="img" aria-label="Rendered chunk map with an orange selection">
+              <rect width="640" height="420" fill="#080908"/>
+              <g stroke="#111611" stroke-width="2">
+                <rect x="24" y="22" width="74" height="74" fill="#2f5c34"/><rect x="98" y="22" width="74" height="74" fill="#3c7040"/><rect x="172" y="22" width="74" height="74" fill="#294f30"/><rect x="246" y="22" width="74" height="74" fill="#4f6937"/><rect x="320" y="22" width="74" height="74" fill="#315d35"/><rect x="394" y="22" width="74" height="74" fill="#294f30"/><rect x="468" y="22" width="74" height="74" fill="#38683c"/><rect x="542" y="22" width="74" height="74" fill="#2b5131"/>
+                <rect x="24" y="96" width="74" height="74" fill="#3d7040"/><rect x="98" y="96" width="74" height="74" fill="#315d35"/><rect x="172" y="96" width="74" height="74" fill="#3b6d3d"/><rect x="246" y="96" width="74" height="74" fill="#2b5131"/><rect x="320" y="96" width="74" height="74" fill="#3e7440"/><rect x="394" y="96" width="74" height="74" fill="#315d35"/><rect x="468" y="96" width="74" height="74" fill="#2d5633"/><rect x="542" y="96" width="74" height="74" fill="#284c63"/>
+                <rect x="24" y="170" width="74" height="74" fill="#2b5131"/><rect x="98" y="170" width="74" height="74" fill="#355f37"/><rect x="172" y="170" width="74" height="74" fill="#284b30"/><rect x="246" y="170" width="74" height="74" fill="#315d35"/><rect x="320" y="170" width="74" height="74" fill="#2f5c34"/><rect x="394" y="170" width="74" height="74" fill="#426f42"/><rect x="468" y="170" width="74" height="74" fill="#2d5973"/><rect x="542" y="170" width="74" height="74" fill="#284c63"/>
+                <rect x="24" y="244" width="74" height="74" fill="#315d35"/><rect x="98" y="244" width="74" height="74" fill="#2a5030"/><rect x="172" y="244" width="74" height="74" fill="#3d7040"/><rect x="246" y="244" width="74" height="74" fill="#315d35"/><rect x="320" y="244" width="74" height="74" fill="#263f36"/><rect x="394" y="244" width="74" height="74" fill="#2b5131"/><rect x="468" y="244" width="74" height="74" fill="#315d35"/><rect x="542" y="244" width="74" height="74" fill="#284c63"/>
+                <rect x="24" y="318" width="74" height="74" fill="#284b30"/><rect x="98" y="318" width="74" height="74" fill="#315d35"/><rect x="172" y="318" width="74" height="74" fill="#2f5c34"/><rect x="246" y="318" width="74" height="74" fill="#38683c"/><rect x="320" y="318" width="74" height="74" fill="#315d35"/><rect x="394" y="318" width="74" height="74" fill="#2a5030"/><rect x="468" y="318" width="74" height="74" fill="#3d7040"/><rect x="542" y="318" width="74" height="74" fill="#315d35"/>
+              </g>
+              <g opacity=".22" fill="#d7f0d0">
+                <path d="M34 32h18v9H34zM112 38h26v7h-26zM262 36h19v10h-19zM410 118h22v8h-22zM130 190h18v9h-18zM337 260h24v8h-24zM500 338h20v8h-20z"/>
+              </g>
+              <g fill="rgba(255,115,0,.34)" stroke="#ff7300" stroke-width="3">
+                <rect x="246" y="96" width="148" height="148"/>
+                <rect x="320" y="244" width="74" height="74"/>
+              </g>
+              <g stroke="#ff9c45" stroke-width="1" opacity=".8">
+                <path d="M246 96l148 148M246 170l74 74M320 96l74 74M320 244l74 74"/>
+              </g>
+              <rect x="24" y="22" width="592" height="370" fill="none" stroke="#4a9eff" stroke-width="2" opacity=".8"/>
+            </svg>
+            <div class="map-badge">4 chunks selected</div>
           </div>
-          <dl class="hero-facts" aria-label="Product facts">
-            <div><dt>Processing</dt><dd>Local</dd></div>
-            <div><dt>Format</dt><dd>Anvil / Java</dd></div>
-            <div><dt>Platforms</dt><dd>Desktop + web</dd></div>
-          </dl>
+          <div class="preview-status"><span>Block: 184, -96</span><span>Chunk: 11, -6</span><span>Region: 0, -1</span><strong>4 chunks selected</strong></div>
         </div>
+      </div>
+    </section>
 
-        <button class="drop-card" data-open type="button" aria-label="Open a Minecraft world folder. You can also drop the folder anywhere on this page.">
-          <span class="drop-folder" aria-hidden="true">
-            <svg viewBox="0 0 64 64" focusable="false"><path d="M7 17h18l7 7h25v28H7z"/><path d="M7 28h50"/></svg>
-          </span>
-          <strong>Drop world folder here</strong>
-          <span>or click to choose it</span>
-          <small>Requires level.dat and region files. Files stay in this browser.</small>
-        </button>
-      </section>
+    <section class="intro section-shell" id="about" aria-labelledby="about-title">
+      <div class="split-heading">
+        <h2 id="about-title">A desktop utility built for precise world surgery.</h2>
+        <p>MCA Selector RS reimplements the original MCA Selector in Rust and GPUI. It opens modern Anvil saves, renders every dimension as a fast top-down map and exports exactly the chunks you choose.</p>
+      </div>
+      <div class="principles">
+        <article>
+          <h3>Read-only by default</h3>
+          <p>The source world is never modified in place. Exports are written as separate region files and a copied level.dat.</p>
+        </article>
+        <article>
+          <h3>Fast at map scale</h3>
+          <p>Region reading, chunk decoding and tile rendering are handled by a shared Rust core designed for large saves.</p>
+        </article>
+        <article>
+          <h3>Familiar chrome</h3>
+          <p>The interface keeps the original tool’s dense menu bar, map canvas, selection count and coordinate status readouts.</p>
+        </article>
+      </div>
+    </section>
 
-      <section class="intro-section" id="about" aria-labelledby="about-title">
-        <span class="section-tag">About</span>
-        <h2 id="about-title">mca-selector-rs is a fast Minecraft world editor for precise chunk work.</h2>
-        <p>It reads Java Edition Anvil saves, renders regions as a navigable map and gives you direct control over selected chunks. The desktop application is built for large worlds and long editing sessions. This web editor uses the same Rust renderer through WebAssembly for quick, local exports.</p>
-      </section>
+    <section class="workflow section-shell" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-kicker">Workflow</div>
+      <h2 id="workflow-title">Open. Inspect. Select. Export.</h2>
+      <div class="workflow-grid">
+        <article>
+          <b>01</b>
+          <h3>Open a save</h3>
+          <p>Point MSR at a Java Edition world folder with level.dat and Anvil region data. Classic and dimensions/ layouts are supported.</p>
+        </article>
+        <article>
+          <b>02</b>
+          <h3>Inspect the map</h3>
+          <p>Pan smoothly from region scale down to individual chunks. Terrain color, water depth and height shading make the world legible.</p>
+        </article>
+        <article>
+          <b>03</b>
+          <h3>Select chunks</h3>
+          <p>Drag across the map to select exactly what you need. Ctrl adds another rectangle and Alt removes mistakes.</p>
+        </article>
+        <article>
+          <b>04</b>
+          <h3>Export a copy</h3>
+          <p>Write a standalone world folder containing the selected region files and level data, ready to open or paste elsewhere.</p>
+        </article>
+      </div>
+    </section>
 
-      <section class="showcase-section" id="showcase" aria-labelledby="showcase-title">
-        <div class="section-heading">
-          <span class="section-tag">Showcase</span>
-          <h2 id="showcase-title">A desktop-style map workflow in the browser.</h2>
-        </div>
-        <div class="showcase-grid">
-          <article class="showcase-card">
-            <svg class="shot" viewBox="0 0 320 180" role="img" aria-label="Rendered Minecraft chunk map illustration">
-              <rect width="320" height="180" fill="#090909"/>
-              <g opacity=".96">
-                <rect x="18" y="20" width="34" height="34" fill="#2f5c34"/><rect x="52" y="20" width="34" height="34" fill="#396b3b"/><rect x="86" y="20" width="34" height="34" fill="#285230"/>
-                <rect x="18" y="54" width="34" height="34" fill="#3e7440"/><rect x="52" y="54" width="34" height="34" fill="#2f5c34"/><rect x="86" y="54" width="34" height="34" fill="#556b35"/>
-                <rect x="120" y="54" width="34" height="34" fill="#2f5c34"/><rect x="52" y="88" width="34" height="34" fill="#2a5030"/><rect x="86" y="88" width="34" height="34" fill="#3d7040"/>
-                <rect x="120" y="88" width="34" height="34" fill="#315d35"/><rect x="154" y="88" width="34" height="34" fill="#263f36"/>
-                <rect x="188" y="20" width="68" height="34" fill="#284c63"/><rect x="188" y="54" width="68" height="34" fill="#2d5973"/><rect x="188" y="88" width="34" height="34" fill="#315d35"/>
-              </g>
-              <g stroke="#111" stroke-width="2" opacity=".8"><path d="M18 20h204M18 54h204M18 88h204M18 122h204M18 20v102M52 20v102M86 20v102M120 54v68M154 88v34M188 20v102M222 20v68M256 20v68"/></g>
-              <rect x="18" y="20" width="238" height="102" fill="none" stroke="#4a9eff" stroke-width="2"/>
-            </svg>
-            <div>
-              <h3>Rendered dimensions</h3>
-              <p>Regions become a fast top-down chunk map with terrain color, grid navigation and dimension switching.</p>
-            </div>
-          </article>
-
-          <article class="showcase-card">
-            <svg class="shot" viewBox="0 0 320 180" role="img" aria-label="Chunk selection illustration">
-              <rect width="320" height="180" fill="#090909"/>
-              <g transform="translate(28 18)">
-                <rect width="42" height="42" fill="#315d35"/><rect x="42" width="42" height="42" fill="#3b6d3d"/><rect x="84" width="42" height="42" fill="#2b5131"/><rect x="126" width="42" height="42" fill="#506736"/>
-                <rect y="42" width="42" height="42" fill="#3e7040"/><rect x="42" y="42" width="42" height="42" fill="#315d35"/><rect x="84" y="42" width="42" height="42" fill="#3b6d3d"/><rect x="126" y="42" width="42" height="42" fill="#2a4e31"/>
-                <rect y="84" width="42" height="42" fill="#2b5131"/><rect x="42" y="84" width="42" height="42" fill="#355f37"/><rect x="84" y="84" width="42" height="42" fill="#284b30"/><rect x="126" y="84" width="42" height="42" fill="#315d35"/>
-                <g fill="rgba(255,115,0,.42)" stroke="#ff7300" stroke-width="2"><rect x="42" y="42" width="42" height="42"/><rect x="84" y="42" width="42" height="42"/><rect x="42" y="84" width="42" height="42"/></g>
-              </g>
-              <rect x="208" y="34" width="76" height="104" fill="#2b2b2b" stroke="#555"/>
-              <rect x="220" y="50" width="52" height="8" fill="#777"/><rect x="220" y="68" width="34" height="8" fill="#555"/><rect x="220" y="96" width="52" height="20" fill="#3c3f41" stroke="#555"/>
-            </svg>
-            <div>
-              <h3>Precise selections</h3>
-              <p>Paint individual chunks or whole regions, remove mistakes with Alt and clear or reuse the selection later.</p>
-            </div>
-          </article>
-
-          <article class="showcase-card">
-            <svg class="shot" viewBox="0 0 320 180" role="img" aria-label="ZIP export illustration">
-              <rect width="320" height="180" fill="#090909"/>
-              <rect x="42" y="34" width="112" height="116" fill="#2b2b2b" stroke="#555"/>
-              <rect x="58" y="54" width="80" height="8" fill="#777"/><rect x="58" y="72" width="58" height="8" fill="#555"/><rect x="58" y="90" width="70" height="8" fill="#555"/>
-              <rect x="178" y="48" width="86" height="88" fill="#1e1e1e" stroke="#555"/>
-              <path d="M196 78h50M196 98h50M196 118h34" stroke="#666" stroke-width="7"/>
-              <path d="M221 28v42m0 0-14-14m14 14 14-14" stroke="#ff7300" stroke-width="7" fill="none"/>
-              <rect x="42" y="34" width="112" height="116" fill="none" stroke="#4a9eff" stroke-width="2"/>
-            </svg>
-            <div>
-              <h3>Safe local exports</h3>
-              <p>Download a new ZIP containing the selected chunks, or a copy without them. Your original save is not modified.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="feature-section" aria-labelledby="features-title">
-        <div class="section-heading">
-          <span class="section-tag">Features</span>
-          <h2 id="features-title">Built for large worlds.</h2>
-        </div>
-        <div class="feature-grid">
-          <div><strong>Fast Rust renderer</strong><span>WebAssembly in the browser, native threads on desktop.</span></div>
-          <div><strong>Chunk and region tools</strong><span>Work at the granularity that fits the edit.</span></div>
-          <div><strong>Local file access</strong><span>No world upload, account, server or cloud storage.</span></div>
-          <div><strong>Desktop builds</strong><span>Windows, macOS and Linux builds are published on GitHub.</span></div>
-        </div>
-      </section>
-
-      <section class="download-section" aria-labelledby="download-title">
+    <section class="capability section-shell" aria-labelledby="capability-title">
+      <div class="capability-panel">
         <div>
-          <span class="section-tag">Download</span>
-          <h2 id="download-title">Use the full desktop editor or open a world here.</h2>
-          <p>The web editor focuses on rendering, selection and ZIP export. The desktop application includes the broader MCA Selector toolset.</p>
+          <h2 id="capability-title">The core is small, sharp and testable.</h2>
+          <p>MCA Selector RS separates the Anvil reader, chunk model, block colors and tile renderer from the desktop interface. That keeps the file-format code independent and makes the map behavior easier to verify.</p>
         </div>
-        <div class="download-actions">
-          <a class="primary-button" href="https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly" target="_blank" rel="noreferrer">Desktop nightly</a>
-          <button class="secondary-button" data-open type="button">Open in browser</button>
-        </div>
-      </section>
+        <ul class="capability-list">
+          <li><strong>Modern Anvil support</strong><span>Java 1.18+ chunk layouts and current palette formats.</span></li>
+          <li><strong>Xaero-style rendering</strong><span>Top-block colors with water blending and north-west height shading.</span></li>
+          <li><strong>Dimension awareness</strong><span>Overworld, Nether, End and custom dimension folders.</span></li>
+          <li><strong>Standalone exports</strong><span>Region files plus level.dat in a folder that can be opened again.</span></li>
+        </ul>
+      </div>
+    </section>
 
-      <footer class="site-footer">
-        <span>MSR / MCA Selector RS</span>
-        <a href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer">GitHub</a>
-      </footer>
-    </main>
-
-    <main class="editor" id="editor" hidden>
-      <section class="stage-wrap" aria-label="World map">
-        <div class="stage" id="stage">
-          <canvas id="map" aria-label="Minecraft chunk map. Use arrow keys to pan, plus and minus to zoom." tabindex="0"></canvas>
-          <div class="drop-overlay" aria-hidden="true">
-            <div>
-              <span class="drop-icon">▣</span>
-              <strong>Drop the world folder</strong>
-              <span>The save is read locally in this browser.</span>
-            </div>
-          </div>
-          <div class="north" aria-hidden="true"><span>↑</span>N</div>
+    <section class="download section-shell" id="download" aria-labelledby="download-title">
+      <div class="download-heading">
+        <div>
+          <div class="section-kicker">Download</div>
+          <h2 id="download-title">Nightly desktop builds.</h2>
         </div>
-      </section>
-      <footer class="status-bar">
-        <p id="status" role="status">Waiting for a world folder.</p>
-        <span class="selection-readout"><strong id="count">0</strong> <span id="count-label">chunks selected</span></span>
-        <span id="coords" aria-label="Chunk coordinates">Block: -, - Chunk: -, - Region: -, -</span>
-      </footer>
-    </main>
-  </div>
-  <input id="folder" type="file" webkitdirectory multiple hidden>
-  <script type="module" src="./app.js"></script>
+        <p>Every push to main publishes a permanent prerelease and updates the rolling nightly. Desktop builds can check for updates on startup.</p>
+      </div>
+      <div class="download-grid">
+        <article class="download-card featured">
+          <span>Windows</span>
+          <h3>Portable executable</h3>
+          <p>Download the x86_64 executable and run it directly.</p>
+          <a class="button primary" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-windows-x86_64.exe">Download .exe</a>
+          <a class="text-link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-windows-x86_64-portable.zip">Portable ZIP</a>
+        </article>
+        <article class="download-card">
+          <span>Linux</span>
+          <h3>AppImage or user install</h3>
+          <p>Use the AppImage directly, or install desktop integration from the ZIP.</p>
+          <a class="button secondary" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-linux-x86_64.AppImage">Download AppImage</a>
+          <a class="text-link" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-linux-x86_64.zip">Installer ZIP</a>
+        </article>
+        <article class="download-card">
+          <span>macOS</span>
+          <h3>Apple Silicon disk image</h3>
+          <p>Drag MCA Selector into Applications. The build is ad-hoc signed, so use right-click → Open on first launch.</p>
+          <a class="button secondary" href="https://github.com/Coobyk/mca-selector-rs/releases/download/nightly/mca-selector-macos-aarch64.dmg">Download .dmg</a>
+          <a class="text-link" href="https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly">All nightly assets</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="development section-shell" aria-labelledby="development-title">
+      <div class="split-heading compact">
+        <h2 id="development-title">Working now, with room to grow.</h2>
+        <p>World opening, dimension maps, selection and export are working. Planned work includes chunk import, NBT inspection, go-to coordinates, biome-aware grass tints and an editable path field.</p>
+      </div>
+      <div class="code-panel" aria-label="Build commands">
+        <div><span>$</span> cargo build --release</div>
+        <div><span>$</span> ./target/release/mca-selector &lt;path-to-world-folder&gt;</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <div>
+      <img src="./mca-selector.png" alt="" width="34" height="34">
+      <span>MSR / MCA Selector RS</span>
+    </div>
+    <nav aria-label="Footer links">
+      <a href="https://github.com/Coobyk/mca-selector-rs" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly" target="_blank" rel="noreferrer">Nightly</a>
+      <a href="https://github.com/Querz/mca-selector" target="_blank" rel="noreferrer">Original MCA Selector</a>
+    </nav>
+  </footer>
 </body>
 </html>
