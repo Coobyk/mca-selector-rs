@@ -24,6 +24,13 @@ jobs:
             packages: mca-selector-macos-aarch64-packages
             package_dir: dist/macos
             bin: mca-selector
+            mac_arch: aarch64
+          - os: macos-15-intel
+            artifact: mca-selector-macos-x86_64
+            packages: mca-selector-macos-x86_64-packages
+            package_dir: dist/macos
+            bin: mca-selector
+            mac_arch: x86_64
           - os: windows-latest
             artifact: mca-selector-windows-x86_64.exe
             packages: mca-selector-windows-x86_64-packages
@@ -63,7 +70,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
             version="0.1.0"
           fi
-          bash packaging/macos-dmg.sh target/release/mca-selector dist/macos "$version"
+          bash packaging/macos-dmg.sh target/release/mca-selector dist/macos "$version" "${{ matrix.mac_arch }}"
 
       - name: Package Windows portable ZIP
         if: runner.os == 'Windows'
@@ -145,9 +152,11 @@ jobs:
           mkdir -p release
           mv dist/mca-selector-linux-x86_64/mca-selector release/mca-selector-linux-x86_64
           mv dist/mca-selector-macos-aarch64/mca-selector release/mca-selector-macos-aarch64
+          mv dist/mca-selector-macos-x86_64/mca-selector release/mca-selector-macos-x86_64
           mv dist/mca-selector-windows-x86_64.exe/mca-selector.exe release/mca-selector-windows-x86_64.exe
           cp dist/mca-selector-linux-x86_64-packages/* release/
           cp dist/mca-selector-macos-aarch64-packages/* release/
+          cp dist/mca-selector-macos-x86_64-packages/* release/
           cp dist/mca-selector-windows-x86_64-packages/* release/
           chmod +x release/mca-selector-linux-x86_64 release/mca-selector-linux-x86_64.AppImage
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
@@ -164,6 +173,7 @@ jobs:
               "linux": "mca-selector-linux-x86_64",
               "linux-appimage": "mca-selector-linux-x86_64.AppImage",
               "macos": "mca-selector-macos-aarch64",
+              "macos-intel": "mca-selector-macos-x86_64",
           }
           def sha256(path):
               h = hashlib.sha256()
@@ -204,7 +214,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               --prerelease \
               --title "$RELEASE_TAG" \
-              --notes "Automated prerelease for main commit $GITHUB_SHA. Includes the Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMG." \
+              --notes "Automated prerelease for main commit $GITHUB_SHA. Includes the Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMGs (Apple Silicon and Intel)." \
               release/*
           fi
 
@@ -215,7 +225,7 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             --title "$GITHUB_REF_NAME" \
-            --notes "Release $GITHUB_REF_NAME — Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMG." \
+            --notes "Release $GITHUB_REF_NAME — Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMGs (Apple Silicon and Intel)." \
             --latest \
             release/*
 
@@ -229,7 +239,7 @@ jobs:
           else
             gh release create nightly --prerelease \
               --title "nightly — latest main" \
-              --notes "Rolling Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMG builds of the latest main commit. The raw Linux binary is installed by the mca-selector-rs-bin AUR package." \
+              --notes "Rolling Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMG (Apple Silicon and Intel) builds of the latest main commit. The raw Linux binary is installed by the mca-selector-rs-bin AUR package." \
               release/*
           fi
 
