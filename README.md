@@ -25,20 +25,24 @@ Every push to `main` publishes a permanent prerelease tagged
 [nightly release](https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly)
 used by the auto-updater:
 
-- **Linux:** use `mca-selector-linux-x86_64.AppImage` (`chmod +x` may be
+Release assets are named `msr-<version>-<os>-<arch>.<ext>` — for example
+`msr-v0.2.0-macos-aarch64.dmg` on tagged releases. The rolling nightly uses
+`msr-nightly-<os>-<arch>.<ext>` so download links stay stable.
+
+- **Linux:** use `msr-nightly-linux-x86_64.AppImage` (`chmod +x` may be
   needed after downloading), or download
-  `mca-selector-linux-x86_64.zip` and run its `install.sh` for user-local
+  `msr-nightly-linux-x86_64.zip` and run its `install.sh` for user-local
   desktop integration (`PREFIX=/custom/path ./install.sh` overrides the
   default `~/.local` prefix). The raw binary remains available for the AUR
   package.
-- **Windows:** use `mca-selector-windows-x86_64.exe` directly as a portable
+- **Windows:** use `msr-nightly-windows-x86_64.exe` directly as a portable
   executable, or download the portable ZIP if you want the README and license
   bundled with it.
-- **macOS (Apple Silicon):** open `mca-selector-macos-aarch64.dmg` and drag
+- **macOS (Apple Silicon):** open `msr-nightly-macos-aarch64.dmg` and drag
   `MCA Selector.app` into `Applications`. The app is ad-hoc signed but not
   notarized, so the first launch may require right-clicking the app and
   choosing **Open**.
-- **macOS (Intel):** same as above, using `mca-selector-macos-x86_64.dmg`.
+- **macOS (Intel):** same as above, using `msr-nightly-macos-x86_64.dmg`.
 
 Desktop builds check the rolling nightly release on startup. When a newer
 build is available, the app downloads the verified platform binary in the

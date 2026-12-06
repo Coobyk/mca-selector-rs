@@ -149,31 +149,41 @@ jobs:
 
       - id: meta
         run: |
-          mkdir -p release
-          mv dist/mca-selector-linux-x86_64/mca-selector release/mca-selector-linux-x86_64
-          mv dist/mca-selector-macos-aarch64/mca-selector release/mca-selector-macos-aarch64
-          mv dist/mca-selector-macos-x86_64/mca-selector release/mca-selector-macos-x86_64
-          mv dist/mca-selector-windows-x86_64.exe/mca-selector.exe release/mca-selector-windows-x86_64.exe
-          cp dist/mca-selector-linux-x86_64-packages/* release/
-          cp dist/mca-selector-macos-aarch64-packages/* release/
-          cp dist/mca-selector-macos-x86_64-packages/* release/
-          cp dist/mca-selector-windows-x86_64-packages/* release/
-          chmod +x release/mca-selector-linux-x86_64 release/mca-selector-linux-x86_64.AppImage
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            ver="$GITHUB_REF_NAME"
             echo "pkgver=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            echo "pkgver=0.1.0.r$(git rev-list --count HEAD).g$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-            echo "nightly_tag=nightly-$(git show -s --format=%cd --date=format:%Y%m%d HEAD)-$(git rev-parse --short=8 HEAD)" >> "$GITHUB_OUTPUT"
+            ver="nightly-$(git show -s --format=%cd --date=format:%Y%m%d HEAD)-$(git rev-parse --short=8 HEAD)"
+            echo "nightly_tag=$ver" >> "$GITHUB_OUTPUT"
+            if desc="$(git describe --tags --long --match 'v*' 2>/dev/null)"; then
+              pv="$(printf '%s' "$desc" | sed -E 's/^v?([^-]+)-([0-9]+)-g([0-9a-f]+)$/\1.r\2.g\3/')"
+            else
+              pv="0.1.0.r$(git rev-list --count HEAD).g$(git rev-parse --short HEAD)"
+            fi
+            echo "pkgver=$pv" >> "$GITHUB_OUTPUT"
           fi
-          echo "sha256=$(sha256sum release/mca-selector-linux-x86_64 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          python3 - <<'PY'
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          mkdir -p release
+          mv dist/mca-selector-linux-x86_64/mca-selector "release/msr-$ver-linux-x86_64"
+          mv dist/mca-selector-macos-aarch64/mca-selector "release/msr-$ver-macos-aarch64"
+          mv dist/mca-selector-macos-x86_64/mca-selector "release/msr-$ver-macos-x86_64"
+          mv dist/mca-selector-windows-x86_64.exe/mca-selector.exe "release/msr-$ver-windows-x86_64.exe"
+          mv dist/mca-selector-linux-x86_64-packages/*.AppImage "release/msr-$ver-linux-x86_64.AppImage"
+          mv dist/mca-selector-linux-x86_64-packages/*.zip "release/msr-$ver-linux-x86_64.zip"
+          mv dist/mca-selector-macos-aarch64-packages/*.dmg "release/msr-$ver-macos-aarch64.dmg"
+          mv dist/mca-selector-macos-x86_64-packages/*.dmg "release/msr-$ver-macos-x86_64.dmg"
+          mv dist/mca-selector-windows-x86_64-packages/*.zip "release/msr-$ver-windows-x86_64-portable.zip"
+          chmod +x "release/msr-$ver-linux-x86_64" "release/msr-$ver-linux-x86_64.AppImage"
+          echo "sha256=$(sha256sum "release/msr-$ver-linux-x86_64" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          VER="$ver" python3 - <<'PY'
           import hashlib, json, os
+          ver = os.environ["VER"]
           files = {
-              "windows": "mca-selector-windows-x86_64.exe",
-              "linux": "mca-selector-linux-x86_64",
-              "linux-appimage": "mca-selector-linux-x86_64.AppImage",
-              "macos": "mca-selector-macos-aarch64",
-              "macos-intel": "mca-selector-macos-x86_64",
+              "windows": f"msr-{ver}-windows-x86_64.exe",
+              "linux": f"msr-{ver}-linux-x86_64",
+              "linux-appimage": f"msr-{ver}-linux-x86_64.AppImage",
+              "macos": f"msr-{ver}-macos-aarch64",
+              "macos-intel": f"msr-{ver}-macos-x86_64",
           }
           def sha256(path):
               h = hashlib.sha256()
@@ -233,14 +243,39 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VER: ${{ steps.meta.outputs.ver }}
         run: |
+          # The rolling nightly keeps stable msr-nightly-* file names so the
+          # website download links and the AUR -bin package never break,
+          # while permanent prereleases carry the full version code.
+          mkdir -p rolling
+          for f in release/*; do
+            base="$(basename "$f")"
+            [ "$base" = latest.json ] && continue
+            cp "$f" "rolling/$(printf '%s' "$base" | sed "s/^msr-$VER-/msr-nightly-/")"
+          done
+          python3 - <<'PY'
+          import json, os
+          ver = os.environ["VER"]
+          with open("release/latest.json", encoding="utf-8") as f:
+              meta = json.load(f)
+          for asset in meta["assets"].values():
+              asset["file"] = asset["file"].replace(f"msr-{ver}-", "msr-nightly-", 1)
+          with open("rolling/latest.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, separators=(",", ":"))
+          PY
           if gh release view nightly >/dev/null 2>&1; then
-            gh release upload nightly release/* --clobber
+            gh release view nightly --json assets --jq '.assets[].name' | while read -r asset; do
+              if [ ! -f "rolling/$asset" ]; then
+                gh release delete-asset nightly "$asset" --yes
+              fi
+            done
+            gh release upload nightly rolling/* --clobber
           else
             gh release create nightly --prerelease \
               --title "nightly — latest main" \
               --notes "Rolling Linux AppImage/ZIP, Windows portable EXE/ZIP, and macOS DMG (Apple Silicon and Intel) builds of the latest main commit. The raw Linux binary is installed by the mca-selector-rs-bin AUR package." \
-              release/*
+              rolling/*
           fi
 
   aur:
