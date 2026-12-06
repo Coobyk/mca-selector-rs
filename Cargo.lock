@@ -3234,7 +3234,7 @@ dependencies = [
 
 [[package]]
 name = "mc-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -3253,7 +3253,7 @@ dependencies = [
 
 [[package]]
 name = "mca-selector"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "embed-resource",
@@ -3274,7 +3274,7 @@ dependencies = [
 
 [[package]]
 name = "mca-selector-web"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crc32fast",
  "js-sys",
