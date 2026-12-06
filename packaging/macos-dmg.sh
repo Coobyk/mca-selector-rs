@@ -11,6 +11,10 @@ resolve() {
 bin="$(resolve "${1:-target/release/mca-selector}")"
 out="$(resolve "${2:-dist/macos}")"
 version="${3:-0.1.0}"
+arch="${4:-$(uname -m)}"
+case "$arch" in
+    arm64) arch=aarch64 ;;
+esac
 
 if [[ ! -x "$bin" ]]; then
     echo "missing executable: $bin" >&2
@@ -87,6 +91,6 @@ cp -R "$app" "$dmg_root/"
 ln -s /Applications "$dmg_root/Applications"
 cp "$root/README.md" "$root/LICENSE" "$dmg_root/"
 
-dmg="$out/mca-selector-macos-aarch64.dmg"
+dmg="$out/mca-selector-macos-$arch.dmg"
 rm -f "$dmg"
 hdiutil create -volname "MCA Selector" -srcfolder "$dmg_root" -ov -format UDZO "$dmg" >/dev/null

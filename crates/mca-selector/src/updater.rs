@@ -40,7 +40,9 @@ fn asset_key() -> &'static str {
         }
         return "linux";
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    return "macos-intel";
+    #[cfg(all(target_os = "macos", not(target_arch = "x86_64")))]
     return "macos";
 }
 

@@ -38,6 +38,7 @@ used by the auto-updater:
   `MCA Selector.app` into `Applications`. The app is ad-hoc signed but not
   notarized, so the first launch may require right-clicking the app and
   choosing **Open**.
+- **macOS (Intel):** same as above, using `mca-selector-macos-x86_64.dmg`.
 
 Desktop builds check the rolling nightly release on startup. When a newer
 build is available, the app downloads the verified platform binary in the
