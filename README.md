@@ -91,7 +91,7 @@ python3 -m http.server 8000 --directory dist
 ```
 
 Open [localhost:8000/](http://localhost:8000/) to preview it. Production is
-[msr.coobyk.com](https://msr.coobyk.com/); legacy `/app/` URLs redirect to
+[bloodmca.coobyk.com](https://bloodmca.coobyk.com/); legacy `/app/` URLs redirect to
 the root through `web/_redirects`. `web/pages-build.sh` is the Pages-compatible
 build entrypoint. The production Pages project uses Direct Upload. The
 The unified `CI` GitHub Actions workflow builds `dist/` on every pull request
