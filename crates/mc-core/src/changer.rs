@@ -1292,6 +1292,7 @@ fn hm_cfg(dv: i32) -> &'static HmCfg {
             (chunk::DV_26_2_S1, include_str!("../resources/mapping/java_26/heightmaps_26.2-snapshot-1.json")),
             (chunk::DV_26_3_S1, include_str!("../resources/mapping/java_26/heightmaps_26.3-snapshot-1.json")),
             (chunk::DV_26_3_S4, include_str!("../resources/mapping/java_26/heightmaps_26.3-snapshot-4.json")),
+            (chunk::DV_26_4_S1, include_str!("../resources/mapping/java_26/heightmaps_26.4-snapshot-1.json")),
         ];
         files.iter().map(|(k, s)| (*k, load_hm(s))).collect()
     });

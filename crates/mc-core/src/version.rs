@@ -167,6 +167,7 @@ pub(crate) fn color_mapping(data_version: i32) -> ColorMap {
         (chunk::DV_26_1_S1, colors::cfg_26_1_s1),
         (chunk::DV_26_2_S1, colors::cfg_26_2_s1),
         (chunk::DV_26_3_S1, colors::cfg_26_3_s1),
+        (chunk::DV_26_4_S1, colors::cfg_26_4_s1),
     ];
     if data_version < chunk::DV_15W32A {
         return ColorMap::Null;
@@ -194,6 +195,7 @@ pub(crate) enum ChunkFormat {
     P21w37a,
     P21w43a,
     P26_3s7,
+    P26_4s1,
 }
 
 pub(crate) fn chunk_format(data_version: i32) -> ChunkFormat {
@@ -208,6 +210,7 @@ pub(crate) fn chunk_format(data_version: i32) -> ChunkFormat {
         (chunk::DV_21W37A, ChunkFormat::P21w37a),
         (chunk::DV_21W43A, ChunkFormat::P21w43a),
         (chunk::DV_26_3_S7, ChunkFormat::P26_3s7),
+        (chunk::DV_26_4_S1, ChunkFormat::P26_4s1),
     ];
     chunk::dv_floor_key(TABLE, data_version)
         .map(|(_, f)| *f)
@@ -703,7 +706,7 @@ fn biome_int(biomes: Option<&[u8]>, x: usize, y: i32, z: usize, format: ChunkFor
 pub(crate) fn is_modern(format: ChunkFormat) -> bool {
     matches!(
         format,
-        ChunkFormat::P21w37a | ChunkFormat::P21w43a | ChunkFormat::P26_3s7
+        ChunkFormat::P21w37a | ChunkFormat::P21w43a | ChunkFormat::P26_3s7 | ChunkFormat::P26_4s1
     )
 }
 
@@ -811,8 +814,14 @@ fn build_section<'a>(
     } else {
         (&[], PackedSrc::default())
     };
-    // biome packed bits = number of longs (upstream biomeBits).
-    let biome = PackedData::with_bits(biome_src, biome_src.n_longs(), false);
+    // biome packed bits = number of longs, except 26.4+ where it is
+    // derived from the array length like block states (upstream biomeBits).
+    let biome_bits = if format == ChunkFormat::P26_4s1 {
+        biome_src.n_longs() >> 6
+    } else {
+        biome_src.n_longs()
+    };
+    let biome = PackedData::with_bits(biome_src, biome_bits, false);
 
     let entries: Vec<PalEntry> = palette
         .iter()
@@ -1742,5 +1751,20 @@ fn draw_chunk_legacy(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn java_26_4_dispatches_to_latest_format_and_colors() {
+        assert!(chunk_format(chunk::DV_26_4_S1) == ChunkFormat::P26_4s1);
+        assert!(chunk_format(chunk::DV_26_4_S1 + 500) == ChunkFormat::P26_4s1);
+        assert!(matches!(
+            color_mapping(chunk::DV_26_4_S1),
+            ColorMap::Xaero(..)
+        ));
     }
 }

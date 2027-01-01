@@ -436,6 +436,7 @@ embedded_cfg!(cfg_25w32a, "../resources/mapping/java_1_21/colors_25w32a.json");
 embedded_cfg!(cfg_26_1_s1, "../resources/mapping/java_26/colors_26.1-snapshot-1.json");
 embedded_cfg!(cfg_26_2_s1, "../resources/mapping/java_26/colors_26.2-snapshot-1.json");
 embedded_cfg!(cfg_26_3_s1, "../resources/mapping/java_26/colors_26.3-snapshot-1.json");
+embedded_cfg!(cfg_26_4_s1, "../resources/mapping/java_26/colors_26.4-snapshot-1.json");
 
 // Xaero-World-Map-equivalent palette, generated from the vanilla client
 // assets by tools/xaero_palette.py (texture averages + block metadata).

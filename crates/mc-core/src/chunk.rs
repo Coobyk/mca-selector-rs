@@ -41,6 +41,7 @@ pub const DV_26_2_S1: i32 = 4883; // color/heightmap config change
 pub const DV_26_3_S1: i32 = 4998; // color/heightmap config change
 pub const DV_26_3_S4: i32 = 5003; // heightmap config change
 pub const DV_26_3_S7: i32 = 5009; // string palettes / "" and "id" name keys
+pub const DV_26_4_S1: i32 = 5119; // color/heightmap config change, packed biome bits
 /// below this DataVersion is also written into Level (Helper.setDataVersion)
 pub const DV_LEVEL_DATAVERSION: i32 = 111;
 
