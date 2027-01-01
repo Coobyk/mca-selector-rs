@@ -22,8 +22,7 @@ style chunk rendering.
 
 Every push to `main` publishes a permanent prerelease tagged
 `nightly-YYYYMMDD-<commit>` and also updates the rolling
-[nightly release](https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly)
-used by the auto-updater:
+[nightly release](https://github.com/Coobyk/mca-selector-rs/releases/tag/nightly):
 
 Release assets are named `msr-<version>-<os>-<arch>.<ext>` — for example
 `msr-v0.2.0-macos-aarch64.dmg` on tagged releases. The rolling nightly uses
@@ -43,10 +42,6 @@ Release assets are named `msr-<version>-<os>-<arch>.<ext>` — for example
   notarized, so the first launch may require right-clicking the app and
   choosing **Open**.
 - **macOS (Intel):** same as above, using `msr-nightly-macos-x86_64.dmg`.
-
-Desktop builds check the rolling nightly release on startup. When a newer
-build is available, the app downloads the verified platform binary in the
-background and offers to restart into it.
 
 ## Building
 
